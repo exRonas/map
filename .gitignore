@@ -1,0 +1,36 @@
+node_modules
+.next
+out
+build
+*.log
+npm-debug.log*
+.env*.local
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# Runtime data / local database
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Package manager / caches
+.npm/
+.pnpm-store/
+.yarn/
+
+# Test / coverage
+coverage/
+
+# IDE / OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

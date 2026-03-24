@@ -1,0 +1,102 @@
+ЛИТЕРАТУРНАЯ КАРТА — ЗАПУСК И ДЕПЛОЙ НА СЕРВЕР
+
+1) Локальный запуск (Windows)
+- Открыть терминал в папке проекта.
+- Установить зависимости:
+  npm install
+- Запустить проект:
+  npm run dev
+- Проверка:
+  http://localhost:3000
+
+2) Продакшн-запуск локально (проверка перед сервером)
+- Сборка:
+  npm run build
+- Старт:
+  npm run start
+- Проверка:
+  http://localhost:3000
+
+3) Что нужно подготовить на сервере (Linux Ubuntu)
+- Установить Node.js LTS (рекомендуется 20+).
+- Установить npm (обычно вместе с Node).
+- Установить Nginx (для HTTPS и проксирования).
+- Установить PM2 (автозапуск Node-процесса):
+  npm i -g pm2
+
+4) Перенос проекта на сервер
+- Вариант A: через git clone.
+- Вариант B: загрузить архив проекта.
+- На сервере перейти в папку проекта.
+- Установить зависимости:
+  npm install
+- Сделать продакшн-сборку:
+  npm run build
+
+5) Обязательные настройки окружения
+- Создать файл .env (или .env.production) в корне проекта.
+- Добавить минимум:
+  AUTH_SECRET=очень_длинный_случайный_секрет
+- Важно:
+  AUTH_SECRET на сервере должен отличаться от локального.
+
+6) SQLite при переносе
+- База лежит в папке data (файл literary-map.db).
+- Если нужна текущая прод-база: перенести data/literary-map.db вместе с проектом.
+- Если нужен «чистый» запуск: не переносить файл БД (создастся новая).
+- Для бэкапов:
+  регулярно копировать data/literary-map.db (например, cron + дата в имени файла).
+
+7) Запуск через PM2 (прод)
+- Старт:
+  pm2 start npm --name literary-map -- start
+- Проверка:
+  pm2 status
+  pm2 logs literary-map
+- Автозапуск после перезагрузки:
+  pm2 save
+  pm2 startup
+  (выполнить команду, которую выдаст PM2)
+
+8) Настройка Nginx (домен + прокси на Next.js)
+- Пример блока server:
+
+  server {
+      listen 80;
+      server_name your-domain.com;
+
+      location / {
+          proxy_pass http://127.0.0.1:3000;
+          proxy_http_version 1.1;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+      }
+  }
+
+- Проверить и перезапустить Nginx:
+  sudo nginx -t
+  sudo systemctl reload nginx
+
+9) HTTPS (рекомендуется обязательно)
+- Установить certbot:
+  sudo apt install certbot python3-certbot-nginx
+- Выпустить сертификат:
+  sudo certbot --nginx -d your-domain.com
+
+10) Что проверить после деплоя
+- Главная открывается.
+- Авторизация в /admin/login работает.
+- CRUD авторов/произведений/мест работает.
+- Данные сохраняются после перезапуска сервера.
+- Папка data сохраняется и попадает в резервные копии.
+
+11) Типовой цикл обновления проекта на сервере
+- Обновить код.
+- npm install
+- npm run build
+- pm2 restart literary-map
+- Проверить сайт и логи:
+  pm2 logs literary-map
+
